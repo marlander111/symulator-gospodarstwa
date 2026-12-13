@@ -1,23 +1,32 @@
-# Mutation testing of the whole model, weekly and on demand. It is slow (about 40 minutes), so
-# pull requests mutate only the code they change (see ci.yml). The run fails below the score set
-# in stryker.config.mjs.
+# Mutation testing, kept out of the CI of pull requests because it is slow and uses a lot of CPU.
+# Runs the whole model every Monday (about 45 minutes) and on demand from the Actions tab:
+# - whole: the whole model, failing below the score set in stryker.config.mjs;
+# - changed: only the model lines the chosen branch changed since main, failing below 80%.
 name: Mutation testing
 
 on:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
+    inputs:
+      scope:
+        description: 'whole: the whole model; changed: model lines changed on the branch since main'
+        type: choice
+        options: [whole, changed]
+        default: whole
 
 permissions:
   contents: read
 
 jobs:
   mutation:
-    name: Mutation testing of the whole model
+    name: Mutation testing (${{ inputs.scope || 'whole' }})
     runs-on: ubuntu-latest
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -26,7 +35,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:mutation
+      - name: Whole model
+        if: inputs.scope != 'changed'
+        run: npm run test:mutation
+      - name: Model lines changed since main
+        if: inputs.scope == 'changed'
+        run: npm run test:mutation:changed
+        env:
+          MUTATION_BASE: origin/main
       - name: Mutation report
         if: always()
         uses: actions/upload-artifact@v7
