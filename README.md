@@ -77,8 +77,20 @@ tests/
   features.test.js           klienci, azot, wypas na belach, ryzyko, ryczałt RHD, kwatery, lokalizacje, rasy,
                              nabiał, żywność dla domu, infrastruktura, psy, lata startu, eksport, migracja
   locales.test.js            zgodność tekstów angielskich z polskimi (klucze, {zmienne}, znaczniki HTML)
+  subsidies.test.js          dopłaty: stawki 2026, progi obsady, pakiet dla małych gospodarstw, bydło, dobrostan
+  land-shortage.test.js      brak ziemi: dopasowanie do gospodarstwa, „Dolicz dzierżawę”, „Zmniejsz pastwisko”
+  robustness.test.js         losowe ustawienia w zakresach suwaków bez NaN i nieskończoności
+  changed-lines.test.js      wybór zmienionych linii do testów mutacyjnych
+tools/
+  changed-lines.js           zmienione linie modelu z git diff jako cele dla Strykera
+  mutation-changed.js        testy mutacyjne tylko zmienionego kodu modelu
+.github/workflows/
+  ci.yml                     przy każdym PR i pushu na main: testy, lint, formatowanie, aktualny index.html,
+                             a w PR testy mutacyjne zmienionego kodu modelu
+  mutation.yml               co tydzień i na żądanie: testy mutacyjne całego modelu
 build.py                     składa wszystko w jedną stronę
 eslint.config.js             reguły lintera
+stryker.config.mjs           ustawienia testów mutacyjnych
 ```
 
 ## Praca z kodem
@@ -88,7 +100,14 @@ npm run build     # python3 build.py: index.html, build/artifact.html, build/mod
 npm test          # testy modelu i tekstów (Node)
 npm run lint      # ESLint na złożonym skrypcie
 npm run format    # Prettier
+npm run format:check            # czy formatowanie jest zgodne z Prettierem
+npm run test:mutation:changed   # testy mutacyjne kodu modelu zmienionego od origin/main (próg 80%)
+npm run test:mutation           # testy mutacyjne całego modelu (ok. 40 minut)
 ```
+
+Narzędzia instaluje `npm ci`. Do budowania potrzebny jest Python 3.
+
+**Testy mutacyjne** sprawdzają, czy testy naprawdę wychwytują błędy. Stryker celowo psuje kod modelu (zmienia `>=` na `>`, `+` na `-`, stałe) i uruchamia testy; mutant, którego żaden test nie wykrył, „przetrwał”. Nowy lub zmieniony kod modelu powinien mieć co najmniej 80% wykrytych mutantów, bez przetrwałych mutantów w progach dopłat. Mutant, który nie zmienia wyniku (zmiana równoważna), oznacza się komentarzem `// Stryker disable next-line <mutator>: powód`. Raport HTML: `reports/mutation/mutation.html`.
 
 - **Nowy parametr:** dopisz go w `src/model/parameters/<grupa>.js`, jego etykietę, jednostkę i podpowiedź w `src/locales/pl.json` i `src/locales/en.json` pod `parameters.<id>`, a użycie w odpowiednim etapie w `src/model/stages/`. Suwak pojawi się sam.
 - **Nowy panel:** plik w `src/ui/panels/`, wpis na liście `UI_FILES` w `build.py` i wywołanie w `render()` w `src/ui/render.js`.

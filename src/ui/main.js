@@ -11,6 +11,7 @@ buildSavedVariants();
 buildPlanControls();
 buildExport();
 bindDataTools();
+bindLandShortage();
 bindLabourChart();
 bindInfrastructure();
 bindStartup();

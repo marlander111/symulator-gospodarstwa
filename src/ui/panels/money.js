@@ -182,12 +182,7 @@ function renderSubsidiesTable(results) {
     beefCattle: perHead(rates.beefCattle),
     sheep: perHead(rates.sheep),
     goats: perHead(rates.goats),
-    organic: t('subsidyItems.organic.detail', {
-      grassland: rate(rates.organicGrassland, 0),
-      arable: rate(rates.organicArable, 0),
-      orchard: rate(rates.organicOrchard, 0),
-      vegetables: rate(rates.organicVegetables, 0),
-    }),
+    organic: organicPaymentDetail(results.organicPayment),
     livestockBonus: perHa(rates.livestockBonus, 0),
     extensiveGrassland: perHa(rates.extensiveGrasslandScheme),
     youngFarmer: perHa(rates.youngFarmer),
@@ -204,6 +199,28 @@ function renderSubsidiesTable(results) {
     totalLabel: t('money.subsidiesTotal'),
     total: results.subsidies,
   });
+}
+
+/** Rates of the organic payment: the small-farm package, or the standard rates (conversion ones in years 1–3). */
+function organicPaymentDetail(organic) {
+  if (!organic) return '';
+  const rate = value => formatNumber(value, 0);
+  if (organic.package === 'smallFarm')
+    return t('subsidyItems.organic.smallFarmDetail', {
+      rate: rate(SUBSIDY_RATES.organicSmallFarm),
+      hectares: formatNumber(organic.paidHa, 1),
+    });
+  const rates = organic.conversion ? ORGANIC_CONVERSION_RATES : SUBSIDY_RATES;
+  return (
+    (organic.conversion ? t('subsidyItems.organic.conversionDetail') : '') +
+    t('subsidyItems.organic.detail', {
+      grassland: rate(rates.organicGrassland),
+      arable: rate(rates.organicArable),
+      forage: rate(rates.organicForage),
+      orchard: rate(rates.organicOrchard),
+      vegetables: rate(rates.organicVegetables),
+    })
+  );
 }
 
 function renderHomeUseTable(results) {

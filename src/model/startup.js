@@ -52,7 +52,8 @@ const STARTUP_SALES_REALISED = [0.75, 0.88, 0.96];
 const STARTUP_EXTRA_HOURS = [0.15, 0.08, 0.03];
 
 /**
- * The params of one start-up year: the plan scaled down, lower sales and longer hours.
+ * The params of one start-up year: the plan scaled down, lower sales, longer hours and the
+ * organic payment at the conversion rates.
  * @param {object} params - the plan in full operation
  * @param {number} year - 1 to FULL_OPERATION_YEAR
  */
@@ -67,6 +68,8 @@ function startupYearParams(params, year) {
   }
   for (const id of PRICE_PARAMS) scaled[id] = params[id] * STARTUP_SALES_REALISED[index];
   scaled.hoursMultiplier = (params.hoursMultiplier || 1) * (1 + STARTUP_EXTRA_HOURS[index]);
+  // the first 3 years of the organic commitment are paid at the conversion rates
+  scaled.organicConversion = true;
   return scaled;
 }
 

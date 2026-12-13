@@ -109,8 +109,7 @@ function listEnterprises(params, results, feed) {
     grainNeedByAnimal: grain,
     homeUse,
     sucklerCows,
-    finishers,
-    beefHeifers,
+    coupledCattle,
   } = results;
   const feedCost = feed.costOf;
   const depreciation = id => depreciationOf(results, id);
@@ -156,8 +155,8 @@ function listEnterprises(params, results, feed) {
         depreciation('dairy') +
         depreciation('cheeseRoom') * (1 - goatShareOfCheeseWork),
       subsidy:
-        subsidy.dairyCows * (params.dairyCows / Math.max(1, params.dairyCows + sucklerCows)) +
-        subsidy.beefCattle,
+        subsidy.dairyCows * coupledCattle.dairyCowShare +
+        subsidy.beefCattle * coupledCattle.dairyYoungCattleShare,
       hours: hours.dairyCows + hours.cheese * (1 - goatShareOfCheeseWork) + milkSalesHours,
     },
     {
@@ -206,8 +205,8 @@ function listEnterprises(params, results, feed) {
       depreciation:
         (depreciation('cattleShed') * places.beefShed) / places.cattleShed + beefProcessing.depreciation,
       subsidy:
-        SUBSIDY_RATES.dairyCows * sucklerCows +
-        SUBSIDY_RATES.beefCattle * Math.floor(finishers + beefHeifers),
+        subsidy.dairyCows * (1 - coupledCattle.dairyCowShare) +
+        subsidy.beefCattle * (1 - coupledCattle.dairyYoungCattleShare),
       hours: hours.beefCattle + beefProcessing.hours,
     },
     {
@@ -336,8 +335,11 @@ function listEnterprises(params, results, feed) {
 function landUsedByEnterprise(params, results) {
   const { forageNeedByAnimal: forage, grainNeedByAnimal: grain } = results;
   const forageLandHa = params.pastureHa + params.meadowHa + results.cloverHa;
+  const forageSupply = results.grazingSupply + results.haySupply;
+  // without own forage (e.g. pig and goat paddocks take the whole pasture) the land is valued at
+  // the pasture yield, so the hectares stay finite
   const forageYieldPerHa =
-    forageLandHa > 0 ? (results.grazingSupply + results.haySupply) / forageLandHa : params.pastureYield;
+    forageLandHa > 0 && forageSupply > 0 ? forageSupply / forageLandHa : params.pastureYield;
   const grainHa = tonnes => tonnes / params.cerealYield;
   const forageHa = tonnes => tonnes / forageYieldPerHa;
   return {

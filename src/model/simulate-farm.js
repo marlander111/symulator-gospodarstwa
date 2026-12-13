@@ -3,24 +3,27 @@
 //
 // The stages live in model/stages/. Each stage reads the params and what earlier stages
 // produced, and adds its own values to one flat `results` object used by every panel.
+// When the land uses do not fit the farm, they are first shrunk to fit and `landShortageHa`
+// tells how much land is missing; the interface then shows the result as not reliable.
 
 /**
  * @param {object} inputParams - values of all parameters (see parameters/registry.js)
  * @returns {object} results
  */
 function simulateFarm(inputParams) {
-  const soilFactors = computeSoilFactors(inputParams);
-  const climate = computeClimateFactors(inputParams);
-  const grazingPlan = computeGrazingPlan(inputParams);
+  const { params: landParams, landShortageHa } = fitLandUseToFarm(inputParams);
+  const soilFactors = computeSoilFactors(landParams);
+  const climate = computeClimateFactors(landParams);
+  const grazingPlan = computeGrazingPlan(landParams);
   const params = adjustForMilkingRoutine(
     adjustForLactationGrain(
       adjustPastureForGrazingPlan(
-        adjustYieldsForSoilAndClimate(inputParams, soilFactors, climate),
+        adjustYieldsForSoilAndClimate(landParams, soilFactors, climate),
         grazingPlan
       )
     )
   );
-  const results = { soilFactors, climate, grazingPlan };
+  const results = { soilFactors, climate, grazingPlan, landShortageHa };
 
   const stages = [
     computeLandUse,

@@ -21,7 +21,18 @@ const BROWSER_GLOBALS = [
   'Intl',
 ];
 
+const NODE_GLOBALS = ['require', 'module', 'process', 'console', '__dirname'];
+
 const readonly = names => Object.fromEntries(names.map(name => [name, 'readonly']));
+
+const COMMON_RULES = {
+  'no-undef': 'error',
+  'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
+  'no-redeclare': 'error',
+  'no-var': 'error',
+  'prefer-const': 'warn',
+  eqeqeq: ['warn', 'smart'],
+};
 
 module.exports = [
   {
@@ -35,13 +46,17 @@ module.exports = [
         LOCALE_MESSAGES: 'readonly', // locale injected by build.py for Node
       },
     },
-    rules: {
-      'no-undef': 'error',
-      'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }],
-      'no-redeclare': 'error',
-      'no-var': 'error',
-      'prefer-const': 'warn',
-      eqeqeq: ['warn', 'smart'],
-    },
+    rules: COMMON_RULES,
+  },
+  {
+    // development tools and settings, run by Node
+    files: ['tools/**/*.js', 'eslint.config.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'commonjs', globals: readonly(NODE_GLOBALS) },
+    rules: COMMON_RULES,
+  },
+  {
+    files: ['stryker.config.mjs'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: readonly(['process']) },
+    rules: COMMON_RULES,
   },
 ];
