@@ -6,7 +6,21 @@
   "scripts": {
     "build": "python3 build.py",
     "test": "python3 build.py && node --test tests/*.test.js",
-    "lint": "python3 build.py && eslint build/app.js",
-    "format": "prettier --write \"src/**/*.{js,css,json}\" tests eslint.config.js"
+    "lint": "python3 build.py && eslint build/app.js tools stryker.config.mjs eslint.config.js",
+    "format": "prettier --write \"src/**/*.{js,css,json}\" tests tools .github stryker.config.mjs eslint.config.js",
+    "format:check": "prettier --check \"src/**/*.{js,css,json}\" tests tools .github stryker.config.mjs eslint.config.js",
+    "test:mutation": "stryker run",
+    "test:mutation:changed": "node tools/mutation-changed.js"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/tap-runner": "^10.1.1",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.2"
+  },
+  "overrides": {
+    "minimatch": "^11.0.13",
+    "glob": "^15.0.3",
+    "qs": "^6.17.2"
   }
 }

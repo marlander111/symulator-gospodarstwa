@@ -7,10 +7,13 @@
 /**
  * latitude/longitude: [degrees, minutes]; altitude: [lowest, highest] m above sea level;
  * rainfallMm: per year; temperatureC: [low, high] yearly mean; grazingStart/End: [month, day].
+ * coupledCattleMinimumHead: fewest cows (and young cattle) that get the coupled support in the
+ * region's voivodeship(s), named in the comment: 1 or 3 head (ARiMR, płatność do krów 2026).
  */
 const LOCATIONS = [
   {
     id: 'sudetenForeland',
+    coupledCattleMinimumHead: 3, // dolnośląskie
     latitude: [51, 7],
     longitude: [15, 35],
     altitude: [250, 400],
@@ -21,6 +24,7 @@ const LOCATIONS = [
   },
   {
     id: 'sudetes',
+    coupledCattleMinimumHead: 3, // dolnośląskie
     latitude: [50, 50],
     longitude: [16, 0],
     altitude: [400, 800],
@@ -31,6 +35,7 @@ const LOCATIONS = [
   },
   {
     id: 'lowerSilesianPlain',
+    coupledCattleMinimumHead: 3, // dolnośląskie, opolskie
     latitude: [51, 0],
     longitude: [17, 0],
     altitude: [120, 200],
@@ -41,6 +46,7 @@ const LOCATIONS = [
   },
   {
     id: 'lubuskie',
+    coupledCattleMinimumHead: 3, // lubuskie
     latitude: [52, 10],
     longitude: [15, 20],
     altitude: [50, 150],
@@ -51,6 +57,7 @@ const LOCATIONS = [
   },
   {
     id: 'wielkopolska',
+    coupledCattleMinimumHead: 3, // wielkopolskie
     latitude: [52, 25],
     longitude: [17, 0],
     altitude: [60, 120],
@@ -61,6 +68,7 @@ const LOCATIONS = [
   },
   {
     id: 'westPomerania',
+    coupledCattleMinimumHead: 3, // zachodniopomorskie
     latitude: [53, 35],
     longitude: [15, 30],
     altitude: [30, 150],
@@ -71,6 +79,7 @@ const LOCATIONS = [
   },
   {
     id: 'pomeraniaKashubia',
+    coupledCattleMinimumHead: 3, // pomorskie
     latitude: [54, 10],
     longitude: [18, 0],
     altitude: [100, 250],
@@ -81,6 +90,7 @@ const LOCATIONS = [
   },
   {
     id: 'warmiaMasuria',
+    coupledCattleMinimumHead: 3, // warmińsko-mazurskie
     latitude: [53, 45],
     longitude: [21, 0],
     altitude: [100, 200],
@@ -91,6 +101,7 @@ const LOCATIONS = [
   },
   {
     id: 'podlasie',
+    coupledCattleMinimumHead: 3, // podlaskie
     latitude: [53, 10],
     longitude: [23, 0],
     altitude: [120, 180],
@@ -101,6 +112,7 @@ const LOCATIONS = [
   },
   {
     id: 'mazovia',
+    coupledCattleMinimumHead: 1, // mazowieckie
     latitude: [52, 15],
     longitude: [21, 0],
     altitude: [80, 150],
@@ -111,6 +123,7 @@ const LOCATIONS = [
   },
   {
     id: 'centralPoland',
+    coupledCattleMinimumHead: 1, // łódzkie
     latitude: [51, 45],
     longitude: [19, 30],
     altitude: [150, 250],
@@ -121,6 +134,7 @@ const LOCATIONS = [
   },
   {
     id: 'lublinRoztocze',
+    coupledCattleMinimumHead: 1, // lubelskie, podkarpackie
     latitude: [50, 35],
     longitude: [23, 0],
     altitude: [220, 350],
@@ -131,6 +145,7 @@ const LOCATIONS = [
   },
   {
     id: 'lesserPolandFoothills',
+    coupledCattleMinimumHead: 1, // małopolskie, podkarpackie
     latitude: [49, 40],
     longitude: [20, 40],
     altitude: [300, 550],
@@ -141,6 +156,7 @@ const LOCATIONS = [
   },
   {
     id: 'mountains',
+    coupledCattleMinimumHead: 1, // małopolskie, śląskie
     latitude: [49, 30],
     longitude: [19, 50],
     altitude: [600, 900],

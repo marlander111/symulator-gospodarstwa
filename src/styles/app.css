@@ -279,6 +279,43 @@ header.top .lead {
   }
 }
 
+/* Brak ziemi: komunikat pod paskiem wyników i wyszarzone wyniki; ".bar .wrap" ustawia grid,
+   więc ukrycie i układ komunikatu muszą mieć mocniejszy selektor */
+.bar .land-shortage[hidden] {
+  display: none;
+}
+.bar .land-shortage:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 8px 10px;
+  border-top: 1px solid var(--line);
+  background: var(--bad-bg);
+  font-size: 14px;
+}
+.land-shortage p {
+  margin: 0;
+  flex: 1 1 420px;
+}
+.land-shortage strong {
+  color: var(--bad);
+}
+.land-shortage-fixes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.land-short .bar .kpi,
+.land-short .res > :not(:first-child),
+.land-short #comparison,
+.land-short #calendar,
+.land-short #stages {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
 /* Warianty */
 .presets {
   display: grid;

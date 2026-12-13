@@ -307,7 +307,7 @@ function readSettingsFile(contents) {
 }
 
 /** Version of the default values; settings saved before it are moved to the new defaults below. */
-const DEFAULTS_VERSION = 3;
+const DEFAULTS_VERSION = 4;
 
 /** Defaults changed in each version: id → [old default, new default]. */
 const CHANGED_DEFAULTS_BY_VERSION = {
@@ -332,6 +332,9 @@ const CHANGED_DEFAULTS_BY_VERSION = {
     eggsSoldShare: [90, 96],
     porkBoxPricePerKg: [22, 26],
     kidsSoldShare: [0, 80],
+  },
+  4: {
+    ecoSchemePointValue: [93, 96.86],
   },
 };
 

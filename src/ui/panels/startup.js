@@ -57,8 +57,21 @@ function renderStartup() {
           year: startupYear,
           percent: formatNumber(shareOfFull * 100, 0),
           missing: formatPln(full.netIncome - selected.results.netIncome),
-        });
+        }) + organicConversionNote(selected.results.organicPayment);
   byId('startup-steps').innerHTML = years.map(year => startupYearCardHtml(year, params)).join('');
+}
+
+/** Note that the organic payment of a start-up year uses the conversion rates. */
+function organicConversionNote(organic) {
+  if (!organic || !organic.conversion || organic.package !== 'standard') return '';
+  return (
+    ' ' +
+    t('startup.organicConversion', {
+      payment: formatPln(organic.payment),
+      arable: formatNumber(ORGANIC_CONVERSION_RATES.organicArable, 0),
+      arableAfter: formatNumber(SUBSIDY_RATES.organicArable, 0),
+    })
+  );
 }
 
 function startupKpisHtml(results, full) {

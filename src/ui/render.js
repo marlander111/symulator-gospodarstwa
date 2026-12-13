@@ -22,6 +22,7 @@ function render() {
   markActivePresets();
 
   renderKpis(results, pessimistic);
+  renderLandShortage(results);
   renderLocation(results);
   renderGroupSummaries(results);
   syncDerivedFields();

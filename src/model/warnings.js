@@ -13,6 +13,8 @@ function collectWarnings(params, inputParams, results) {
 
   addLandAndFeedWarnings(params, results, add);
   addStockingWarnings(params, results, add);
+  addOrganicPaymentWarnings(params, results, add);
+  addCoupledCattleWarnings(params, results, add);
   addLabourWarnings(params, results, add);
   addSalesWarnings(params, results, add);
   addEcoSchemeWarnings(params, results, add);
@@ -27,7 +29,8 @@ function addLandAndFeedWarnings(params, results, add) {
   const { grainBalance, hayBalance, strawBalance } = results;
   const grainPerHen = (params.henFeedGramsPerDay / 1e6) * 365 * 0.9 * (1 - params.rangeFeedSaving / 100);
 
-  if (results.arableHa < -0.001) add('bad', 'landOverAllocated', { hectares: number(-results.arableHa, 1) });
+  if (results.landShortageHa > 0)
+    add('bad', 'landOverAllocated', { hectares: number(results.landShortageHa, 1) });
   if (params.orchardHa + params.kitchenGardenHa > params.farmyardHa + 0.001)
     add('bad', 'gardenExceedsFarmyard');
   if (grainBalance < -0.05)
@@ -68,10 +71,59 @@ function addLandAndFeedWarnings(params, results, add) {
 /** Livestock units per hectare outside the subsidy range or too many on grassland. */
 function addStockingWarnings(params, results, add) {
   const number = formatNumber;
-  const density = results.livestockUnitsPerHa;
-  if (params.organicPayment && params.livestockDensityBonus && (density < 0.5 || density > 1.5))
-    add('warn', 'stockingOutsideBonusRange', { density: number(density, 2) });
+  const organic = results.organicPayment;
+  if (organic && params.livestockDensityBonus && !organic.bonusQualifies)
+    add('warn', 'stockingOutsideBonusRange', {
+      density: number(results.livestockUnitsPerHa, 2),
+      low: number(ORGANIC_RULES.bonusMinLivestockUnitsPerHa, 1),
+      high: number(ORGANIC_RULES.bonusMaxLivestockUnitsPerHa, 1),
+    });
   if (results.grasslandStocking > 2) add('warn', 'grasslandOverstocked');
+}
+
+/** Unpaid organic hectares below this are rounding, not a reason to warn. */
+const UNPAID_ORGANIC_TOLERANCE_HA = 0.05;
+
+/** Organic hectares left unpaid for lack of animals, and the package the payment uses. */
+function addOrganicPaymentWarnings(params, results, add) {
+  const organic = results.organicPayment;
+  if (!organic) return;
+  const number = formatNumber;
+  const perHa = ORGANIC_RULES.livestockUnitsPerForageHa;
+  if (organic.package === 'smallFarm')
+    add('info', 'organicSmallFarmPackage', {
+      payment: number(organic.smallFarmPayment, 0),
+      standard: number(organic.standardPayment, 0),
+      grasslandUnpaid: number(organic.grasslandHa - organic.grasslandPaidHa, 1),
+    });
+  else {
+    // Stryker disable next-line EqualityOperator: at exactly the tolerance float noise decides
+    if (organic.grasslandHa - organic.grasslandPaidHa > UNPAID_ORGANIC_TOLERANCE_HA)
+      add('warn', 'organicGrasslandNeedsAnimals', {
+        paid: number(organic.grasslandPaidHa, 1),
+        total: number(organic.grasslandHa, 1),
+        units: number(organic.grasslandLivestockUnits, 1),
+        perHa: number(perHa, 1),
+      });
+    // Stryker disable next-line EqualityOperator: at exactly the tolerance float noise decides
+    if (organic.forageHa - organic.foragePaidHa > UNPAID_ORGANIC_TOLERANCE_HA)
+      add('warn', 'organicForageNeedsAnimals', {
+        paid: number(organic.foragePaidHa, 1),
+        total: number(organic.forageHa, 1),
+        perHa: number(perHa, 1),
+      });
+  }
+}
+
+/** Coupled support for cattle: below the regional minimum or above the 20-head cap. */
+function addCoupledCattleWarnings(params, results, add) {
+  const cattle = results.coupledCattle;
+  const values = { minimum: cattle.minimumHead, maximum: COUPLED_CATTLE_MAX_HEAD };
+  if (cattle.cows > COUPLED_CATTLE_MAX_HEAD) add('info', 'cowPaymentCap', values);
+  if (cattle.cows > 0 && cattle.cows < cattle.minimumHead) add('info', 'cowPaymentMinimum', values);
+  if (cattle.youngCattle > COUPLED_CATTLE_MAX_HEAD) add('info', 'youngCattlePaymentCap', values);
+  if (cattle.youngCattle > 0 && cattle.youngCattle < cattle.minimumHead)
+    add('info', 'youngCattlePaymentMinimum', values);
 }
 
 /** Too few or too many hours for the family, peak months and the weekly limit. */
